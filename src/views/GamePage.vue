@@ -170,12 +170,14 @@ const isClicking = ref(false)
 
 const foundDifferences = computed(() => {
   const allDiffs = gameStore.currentLevelData?.differences || []
-  return allDiffs.filter(diff => gameStore.foundDifferenceIds.includes(diff.id))
+  const foundIds = gameStore.foundDifferenceIds || []
+  return allDiffs.filter(diff => foundIds.includes(diff.id))
 })
 
 const unfoundDifferences = computed(() => {
   const allDiffs = gameStore.currentLevelData?.differences || []
-  return allDiffs.filter(diff => !gameStore.foundDifferenceIds.includes(diff.id))
+  const foundIds = gameStore.foundDifferenceIds || []
+  return allDiffs.filter(diff => !foundIds.includes(diff.id))
 })
 
 const allDifferencesFound = computed(() => {
