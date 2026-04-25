@@ -20,6 +20,7 @@ export interface GameState {
   currentLevel: number | null
   timeLeft: number
   foundDifferences: number
+  foundDifferenceIds: number[]
   wrongClicks: number
   hintsUsed: number
   totalHints: number

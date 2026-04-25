@@ -69,7 +69,7 @@
           :style="{ left: click.x + 'px', top: click.y + 'px' }"
         ></div>
         <div 
-          v-if="hintDifference && isLeftHovered"
+          v-if="hintDifference"
           class="hint-marker"
           :style="{ left: hintDifference.x + 'px', top: hintDifference.y + 'px' }"
         ></div>
@@ -98,7 +98,7 @@
           :style="{ left: click.x + 'px', top: click.y + 'px' }"
         ></div>
         <div 
-          v-if="hintDifference && isRightHovered"
+          v-if="hintDifference"
           class="hint-marker"
           :style="{ left: hintDifference.x + 'px', top: hintDifference.y + 'px' }"
         ></div>
@@ -166,13 +166,16 @@ const wrongClicks = ref<{ left: { x: number; y: number }[]; right: { x: number; 
   right: []
 })
 const timerInterval = ref<number | null>(null)
+const isClicking = ref(false)
 
 const foundDifferences = computed(() => {
-  return gameStore.currentLevelData?.differences.slice(0, gameStore.foundDifferences) || []
+  const allDiffs = gameStore.currentLevelData?.differences || []
+  return allDiffs.filter(diff => gameStore.foundDifferenceIds.includes(diff.id))
 })
 
 const unfoundDifferences = computed(() => {
-  return gameStore.currentLevelData?.differences.slice(gameStore.foundDifferences) || []
+  const allDiffs = gameStore.currentLevelData?.differences || []
+  return allDiffs.filter(diff => !gameStore.foundDifferenceIds.includes(diff.id))
 })
 
 const allDifferencesFound = computed(() => {
@@ -424,14 +427,17 @@ const checkDifference = (x: number, y: number): Omit<Difference, 'found'> | null
 }
 
 const handleLeftClick = (event: MouseEvent) => {
+  if (isClicking.value) return
   if (!gameStore.isPlaying || gameStore.isPaused || allDifferencesFound.value) return
   if (!leftImageRef.value) return
+  
+  isClicking.value = true
   
   const pos = getRelativePosition(event, leftImageRef.value)
   const diff = checkDifference(pos.x, pos.y)
   
   if (diff) {
-    gameStore.findDifference()
+    gameStore.findDifference(diff.id)
     
     if (allDifferencesFound.value) {
       endGame(true)
@@ -448,17 +454,24 @@ const handleLeftClick = (event: MouseEvent) => {
       endGame(false)
     }
   }
+  
+  setTimeout(() => {
+    isClicking.value = false
+  }, 200)
 }
 
 const handleRightClick = (event: MouseEvent) => {
+  if (isClicking.value) return
   if (!gameStore.isPlaying || gameStore.isPaused || allDifferencesFound.value) return
   if (!rightImageRef.value) return
+  
+  isClicking.value = true
   
   const pos = getRelativePosition(event, rightImageRef.value)
   const diff = checkDifference(pos.x, pos.y)
   
   if (diff) {
-    gameStore.findDifference()
+    gameStore.findDifference(diff.id)
     
     if (allDifferencesFound.value) {
       endGame(true)
@@ -475,6 +488,10 @@ const handleRightClick = (event: MouseEvent) => {
       endGame(false)
     }
   }
+  
+  setTimeout(() => {
+    isClicking.value = false
+  }, 200)
 }
 
 const useHint = () => {

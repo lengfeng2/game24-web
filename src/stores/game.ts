@@ -60,6 +60,7 @@ export const useGameStore = defineStore('game', {
     currentLevel: null,
     timeLeft: 60,
     foundDifferences: 0,
+    foundDifferenceIds: [],
     wrongClicks: 0,
     hintsUsed: 0,
     totalHints: 3,
@@ -87,6 +88,7 @@ export const useGameStore = defineStore('game', {
         this.currentLevel = levelId
         this.timeLeft = level.timeLimit
         this.foundDifferences = 0
+        this.foundDifferenceIds = []
         this.wrongClicks = 0
         this.hintsUsed = 0
         this.isPlaying = false
@@ -113,14 +115,24 @@ export const useGameStore = defineStore('game', {
       }
     },
 
-    findDifference() {
-      this.foundDifferences++
+    findDifference(diffId: number) {
+      if (!this.foundDifferenceIds.includes(diffId)) {
+        this.foundDifferenceIds.push(diffId)
+        this.foundDifferences = this.foundDifferenceIds.length
+      }
+    },
+
+    isDifferenceFound(diffId: number): boolean {
+      return this.foundDifferenceIds.includes(diffId)
     },
 
     wrongClick() {
       this.wrongClicks++
-      if (this.timeLeft > 5) {
-        this.timeLeft -= 5
+      const penalty = 2
+      if (this.timeLeft > penalty) {
+        this.timeLeft -= penalty
+      } else {
+        this.timeLeft = 0
       }
     },
 
@@ -153,6 +165,7 @@ export const useGameStore = defineStore('game', {
       if (level) {
         this.timeLeft = level.timeLimit
         this.foundDifferences = 0
+        this.foundDifferenceIds = []
         this.wrongClicks = 0
         this.hintsUsed = 0
         this.isPlaying = false
